@@ -31,12 +31,12 @@
 | 编号 | 向量库 | 一句话定位 | 部署难度 | 重要度 | 状态 |
 |---|---|---|:--:|:--:|:--:|
 | 01 | [milvus](01-milvus) | 专业级、海量、高性能，云原生分布式，向量库标杆 | 中（多组件） | ⭐⭐⭐ | ✅ |
-| 02 | pgvector | PostgreSQL 扩展，**已有 PG 就首选**，中小规模、事务一体 | 低 | ⭐⭐⭐ | ⬜ |
-| 03 | qdrant | Rust 写，单二进制、轻量高性能、过滤强，上手快 | 低 | ⭐⭐⭐ | ⬜ |
-| 04 | redis | Redis Stack（RediSearch），已有 Redis 可复用、低延迟 | 低 | ⭐⭐ | ⬜ |
-| 05 | chroma | 轻量、原型/本地开发首选，Python 友好 | 极低 | ⭐⭐ | ⬜ |
-| 06 | weaviate | 自带模块化 embedding、混合检索、GraphQL | 中 | ⭐ | ⬜ |
-| 07 | elasticsearch | 已有 ES 可复用，**混合检索（BM25+向量）最强** | 中 | ⭐⭐ | ⬜ |
+| 02 | [pgvector](02-pgvector) | PostgreSQL 扩展，**已有 PG 就首选**，中小规模、事务一体 | 低 | ⭐⭐⭐ | ✅ |
+| 03 | [qdrant](03-qdrant) | Rust 写，单二进制、轻量高性能、过滤强，上手快 | 低 | ⭐⭐⭐ | ✅ |
+| 04 | [redis](04-redis) | Redis Stack（RediSearch），已有 Redis 可复用、低延迟 | 低 | ⭐⭐ | ✅ |
+| 05 | [chroma](05-chroma) | 轻量、原型/本地开发首选，Python 友好 | 极低 | ⭐⭐ | ✅ |
+| 06 | [weaviate](06-weaviate) | 自带模块化 embedding、混合检索、GraphQL | 中 | ⭐ | ✅ |
+| 07 | [elasticsearch](07-elasticsearch) | 已有 ES 可复用，**混合检索（BM25+向量）最强** | 中 | ⭐⭐ | ✅ |
 
 > 另有云托管 **Pinecone / Zilliz Cloud**（无需自建，付费）、**Milvus Lite**（嵌入式、免部署）——用到时在对应目录补充。
 
@@ -94,6 +94,6 @@ graph LR
 
 ## 六、进度
 
-**共规划 7 个向量库** · 已完成 **1（Milvus）** · 其余按需生成（告诉我编号）。
+**共规划 7 个向量库** · 已完成 **7（全部）** · 其余按需生成（告诉我编号）。
 
 > 每个库都含：🐳 Docker 部署 + 🔧 基础使用 + 🌱 Spring AI 集成 + ❓ 面试题 + ⚠️ 踩坑。

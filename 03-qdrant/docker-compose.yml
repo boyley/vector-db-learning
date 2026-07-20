@@ -1,0 +1,23 @@
+# Qdrant 单机版 —— 单二进制、无外部依赖，一个容器即可跑
+# 起：docker compose up -d    验证：curl http://localhost:6333
+# Web Dashboard：http://localhost:6333/dashboard
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.4        # Rust 单二进制，无 etcd/MinIO 之类外部依赖
+    container_name: qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"                     # ★ REST API + Web Dashboard(/dashboard)
+      - "6334:6334"                     # ★ gRPC —— Java/Spring AI 走这个更快
+    volumes:
+      - ./storage:/qdrant/storage       # 数据 + 索引持久化到本地 ./storage
+    # 可选：开启 gRPC（默认已开）、日志级别等
+    environment:
+      QDRANT__SERVICE__GRPC_PORT: 6334
+      QDRANT__LOG_LEVEL: INFO
+    healthcheck:
+      # 6333 根路径返回版本信息即视为就绪
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

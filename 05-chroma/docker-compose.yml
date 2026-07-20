@@ -1,0 +1,16 @@
+# 05-chroma/docker-compose.yml
+# 一键起 Chroma（client-server 模式）。学习/原型首选，开箱即用。
+# 启动：docker compose up -d
+# 验证：curl http://localhost:8000/api/v1/heartbeat
+services:
+  chroma:
+    image: chromadb/chroma:latest        # 官方镜像
+    container_name: chroma
+    ports:
+      - "8000:8000"                       # ★ REST/HTTP 服务端口，Python/Java 客户端都连这个
+    volumes:
+      - ./chroma-data:/data               # 持久化目录（不挂载则容器删掉数据就没了）
+    environment:
+      - IS_PERSISTENT=TRUE                # 开启持久化
+      - ANONYMIZED_TELEMETRY=FALSE        # 关掉匿名遥测
+    restart: unless-stopped

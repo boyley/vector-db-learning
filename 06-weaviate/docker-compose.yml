@@ -1,0 +1,38 @@
+services:
+  weaviate:
+    image: cr.weaviate.io/semitechnologies/weaviate:1.28.2   # 亦可用 docker.io/semitechnologies/weaviate:1.28.2
+    container_name: weaviate
+    command:
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --scheme
+      - http
+    ports:
+      - "8080:8080"     # REST + GraphQL
+      - "50051:50051"   # gRPC（新客户端走 gRPC，批量导入更快）
+    volumes:
+      - ./volumes/weaviate:/var/lib/weaviate
+    environment:
+      # 允许匿名访问（学习环境；生产请改用 API Key/OIDC 鉴权）
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      # 数据持久化目录（映射到上面的 volume）
+      PERSISTENCE_DATA_PATH: "/var/lib/weaviate"
+      # 默认不启用任何向量化模块 → 需自带向量（BYO vector）。
+      # 想用自带 vectorizer（如 text2vec-transformers/ollama）时改这两项并加对应模块容器。
+      DEFAULT_VECTORIZER_MODULE: "none"
+      ENABLE_MODULES: ""
+      QUERY_DEFAULTS_LIMIT: "25"
+      CLUSTER_HOSTNAME: "node1"
+    restart: unless-stopped
+
+# 若要 Weaviate 自带把文本转向量（nearText），可加一个向量化模块容器，例如本地 transformers：
+#   t2v-transformers:
+#     image: cr.weaviate.io/semitechnologies/transformers-inference:sentence-transformers-all-MiniLM-L6-v2
+#     environment:
+#       ENABLE_CUDA: "0"
+# 并在 weaviate 的 environment 里设：
+#   ENABLE_MODULES: "text2vec-transformers"
+#   DEFAULT_VECTORIZER_MODULE: "text2vec-transformers"
+#   TRANSFORMERS_INFERENCE_API: "http://t2v-transformers:8080"

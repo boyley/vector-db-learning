@@ -1,0 +1,21 @@
+# 02-pgvector · 一键起 PostgreSQL + pgvector 扩展
+# 启动： docker compose up -d
+# 连接： psql -h localhost -p 5432 -U postgres -d vectordb   （密码 postgres）
+services:
+  postgres:
+    image: pgvector/pgvector:pg16      # 官方镜像：PostgreSQL 16 + 预装 pgvector 扩展
+    container_name: pgvector
+    restart: unless-stopped
+    ports:
+      - "5432:5432"                    # ★ PG 服务端口，Java/Spring AI/psql 都连这个
+    environment:
+      POSTGRES_USER: postgres          # 超级用户名
+      POSTGRES_PASSWORD: postgres      # 密码（生产务必改强密码）
+      POSTGRES_DB: vectordb            # 启动时自动建这个库
+    volumes:
+      - ./volumes/pgdata:/var/lib/postgresql/data   # 数据持久化，down 不丢
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vectordb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

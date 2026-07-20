@@ -1,0 +1,51 @@
+# Elasticsearch 8.x 单节点（学习版）一键部署
+# 说明：ES 8.x 原生支持向量（dense_vector + kNN，底层 HNSW），最大优势是"BM25 全文 + 向量语义"混合检索最强。
+#       这里用单节点 + 关闭 security，纯为学习方便；生产务必开 xpack.security、配 TLS、加认证。
+# 用法：
+#   docker compose up -d          # 后台启动
+#   docker compose ps             # 看状态（es healthy 即就绪，约 20~60 秒）
+#   curl http://localhost:9200    # 返回 JSON（含 version.number 8.15.x）即成功
+#   docker compose down           # 停止（加 -v 连数据卷一起删）
+# 版本：Elasticsearch 8.15.x（以官方最新 8.x 稳定版为准，可改 image tag）
+
+services:
+  elasticsearch:
+    container_name: es-vector
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    environment:
+      - discovery.type=single-node        # 单节点模式（学习用，不组集群）
+      - xpack.security.enabled=false      # ★ 关闭安全认证：http 直连、无需账号密码/TLS（仅限学习！）
+      - xpack.security.http.ssl.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g        # JVM 堆，按机器调（ES 吃内存，至少给 1~2g）
+      - bootstrap.memory_lock=true        # 锁内存，防止 swap 拖慢
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "9200:9200"   # ★ ES REST/HTTP API（curl、Java client、Spring AI 都连这个）
+      - "9300:9300"   # 集群节点间通信（单节点用不到，仅占位）
+    volumes:
+      - ./volumes/es:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  # 可选：Kibana 可视化（Dev Tools 里跑 REST 请求、看索引，很顺手）
+  # 启动后访问 http://localhost:5601，用 Dev Tools（左侧菜单）直接敲 kNN 查询
+  kibana:
+    container_name: es-kibana
+    image: docker.elastic.co/kibana/kibana:8.15.3
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"   # Kibana Web UI
+    depends_on:
+      elasticsearch:
+        condition: service_healthy

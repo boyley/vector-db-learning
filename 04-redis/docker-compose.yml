@@ -1,0 +1,15 @@
+# Redis Stack（含 RediSearch 向量检索模块）单机一键启动
+# 起完：Redis 服务在 6379，RedisInsight 可视化在 http://localhost:8001
+services:
+  redis-stack:
+    image: redis/redis-stack:latest      # ★ 必须 redis-stack（含 RediSearch/RedisJSON），普通 redis 镜像无向量能力
+    container_name: redis-stack
+    ports:
+      - "6379:6379"     # ★ Redis 服务端口——Java/Spring AI、redis-cli 都连这个
+      - "8001:8001"     # RedisInsight 可视化界面（浏览器开 http://localhost:8001）
+    environment:
+      # 可选：设置 RedisInsight 端口 / Redis 启动参数
+      - REDIS_ARGS=--save 60 1000 --appendonly yes   # 开启持久化（RDB + AOF），向量数据不随重启丢失
+    volumes:
+      - ./data:/data    # 持久化数据落到本目录 ./data
+    restart: unless-stopped
